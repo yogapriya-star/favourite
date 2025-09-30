@@ -20,17 +20,9 @@ const images = [
   { id: "3", uri: "https://picsum.photos/500/702", category: "Animals", prompt: "A majestic lion sitting on a rock under the golden sunlight." },
   { id: "4", uri: "https://picsum.photos/500/703", category: "Mountains", prompt: "Snow-covered mountains reflecting in a crystal-clear lake." },
   { id: "5", uri: "https://picsum.photos/500/704", category: "Food", prompt: "A delicious plate of sushi with vibrant colors." },
-  { id: "6", uri: "https://picsum.photos/500/705", category: "People", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "7", uri: "https://picsum.photos/500/706", category: "Beach", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "8", uri: "https://picsum.photos/500/707", category: "Architecture", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "9", uri: "https://picsum.photos/500/704", category: "Food" , prompt: "A delicious plate of sushi with vibrant colors." },
-  { id: "10", uri: "https://picsum.photos/500/705", category: "People", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "11", uri: "https://picsum.photos/500/706", category: "Beach" , prompt: "A delicious plate of sushi with vibrant colors." },
-  { id: "12", uri: "https://picsum.photos/500/707", category: "Architecture", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "13", uri: "https://picsum.photos/500/704", category: "Food" , prompt: "A delicious plate of sushi with vibrant colors." },
-  { id: "14", uri: "https://picsum.photos/500/705", category: "People", prompt: "A delicious plate of sushi with vibrant colors."  },
-  { id: "15", uri: "https://picsum.photos/500/706", category: "Beach" , prompt: "A delicious plate of sushi with vibrant colors." },
-  { id: "16", uri: "https://picsum.photos/500/707", category: "Architecture", prompt: "A delicious plate of sushi with vibrant colors."  }
+  { id: "6", uri: "https://picsum.photos/500/705", category: "People", prompt: "A smiling person enjoying street food." },
+  { id: "7", uri: "https://picsum.photos/500/706", category: "Beach", prompt: "A serene beach with palm trees and turquoise waters." },
+  { id: "8", uri: "https://picsum.photos/500/707", category: "Architecture", prompt: "A futuristic skyscraper with glass reflections." },
 ];
 
 export default function FavoriteScreen() {
@@ -39,7 +31,7 @@ export default function FavoriteScreen() {
   const [filteredData, setFilteredData] = useState(images);
   const [activePrompt, setActivePrompt] = useState<string | null>(null);
 
-  const [copyMessage, setCopyMessage] = useState(false); // ✅ success banner toggle
+  const [copyMessage, setCopyMessage] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const lastTap = useRef<number | null>(null);
@@ -104,7 +96,6 @@ export default function FavoriteScreen() {
   const copyPrompt = async (text: string) => {
     await Clipboard.setStringAsync(text);
 
-    // ✅ show animated success message
     setCopyMessage(true);
     fadeAnim.setValue(0);
     Animated.timing(fadeAnim, {
@@ -137,11 +128,7 @@ export default function FavoriteScreen() {
         onPress={() => handleDoubleTap(item.id)}
         style={[styles.card, { flex: 1 / numColumns }]}
       >
-        <Image
-          source={{ uri: item.uri }}
-          style={styles.image}
-          resizeMode="cover"
-        />
+        <Image source={{ uri: item.uri }} style={styles.image} resizeMode="cover" />
 
         {/* Heart Button */}
         <TouchableOpacity
@@ -154,6 +141,11 @@ export default function FavoriteScreen() {
             color={liked[item.id] ? "red" : "white"}
           />
         </TouchableOpacity>
+
+        {/* Category Label */}
+        <View style={styles.categoryBadge}>
+          <Text style={styles.categoryText}>{item.category}</Text>
+        </View>
 
         {/* View Prompt Button */}
         <TouchableOpacity
@@ -170,30 +162,26 @@ export default function FavoriteScreen() {
         </TouchableOpacity>
 
         {/* Prompt Overlay */}
-        {/* Prompt Overlay */}
-{activePrompt === item.id && (
-  <View style={styles.promptOverlay}>
-    <Animated.ScrollView
-      showsVerticalScrollIndicator={false} // ✅ hidden scrollbar
-      contentContainerStyle={styles.promptScroll}
-    >
-      <Text style={styles.promptText}>{item.prompt}</Text>
-    </Animated.ScrollView>
+        {activePrompt === item.id && (
+          <View style={styles.promptOverlay}>
+            <Animated.ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.promptScroll}
+            >
+              <Text style={styles.promptText}>{item.prompt}</Text>
+            </Animated.ScrollView>
 
-    <View style={styles.promptActions}>
-      {/* Copy button */}
-      <TouchableOpacity onPress={() => copyPrompt(item.prompt)}>
-        <FontAwesome name="copy" size={22} color="white" />
-      </TouchableOpacity>
+            <View style={styles.promptActions}>
+              <TouchableOpacity onPress={() => copyPrompt(item.prompt)}>
+                <FontAwesome name="copy" size={22} color="white" />
+              </TouchableOpacity>
 
-      {/* Close button */}
-      <TouchableOpacity onPress={() => setActivePrompt(null)}>
-        <FontAwesome name="eye-slash" size={22} color="white" />
-      </TouchableOpacity>
-    </View>
-  </View>
-)}
-
+              <TouchableOpacity onPress={() => setActivePrompt(null)}>
+                <FontAwesome name="eye-slash" size={22} color="white" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {/* Big Animated Heart */}
         <Animated.View
@@ -229,10 +217,7 @@ export default function FavoriteScreen() {
           placeholderTextColor="#999"
         />
         {search.length > 0 && (
-          <TouchableOpacity
-            onPress={() => setSearch("")}
-            style={styles.clearBtn}
-          >
+          <TouchableOpacity onPress={() => setSearch("")} style={styles.clearBtn}>
             <FontAwesome name="times-circle" size={20} color="#666" />
           </TouchableOpacity>
         )}
@@ -291,10 +276,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     overflow: "hidden",
     marginBottom: 8,
+    borderRadius: 12,
   },
   image: {
     width: "100%",
     height: "100%",
+    borderRadius: 12,
   },
   heartIcon: {
     position: "absolute",
@@ -305,10 +292,24 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     zIndex: 10,
   },
+  categoryBadge: {
+    position: "absolute",
+    bottom: 10,
+    left: 10,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  categoryText: {
+    color: "white",
+    fontSize: 12,
+    fontWeight: "600",
+  },
   promptBtn: {
     position: "absolute",
     bottom: 10,
-    alignSelf: "center",
+    right: 10,
     backgroundColor: "rgba(0,0,0,0.5)",
     padding: 6,
     borderRadius: 20,
@@ -336,25 +337,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   promptOverlay: {
-  ...StyleSheet.absoluteFillObject,
-  backgroundColor: "rgba(0,0,0,0.7)",
-  justifyContent: "center",
-  alignItems: "center",
-  padding: 16,
-},
-
-promptScroll: {
-  flexGrow: 1,
-  justifyContent: "center",
-},
-
-promptText: {
-  color: "white",
-  textAlign: "center",
-  lineHeight: 20,
-  // ✅ Responsive font size
-  fontSize: Dimensions.get("window").width < 400 ? 12 : 
-             Dimensions.get("window").width < 800 ? 14 : 16,
-},
-
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  promptScroll: {
+    flexGrow: 1,
+    justifyContent: "center",
+  },
+  promptText: {
+    color: "white",
+    textAlign: "center",
+    lineHeight: 20,
+    fontSize:
+      Dimensions.get("window").width < 400
+        ? 12
+        : Dimensions.get("window").width < 800
+        ? 14
+        : 16,
+  },
 });
